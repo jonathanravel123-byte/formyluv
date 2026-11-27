@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Dinda</title>
+    <style>
+        /* Reset dan Pengaturan Dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffd6e7 0%, #ffc0cb 50%, #ffb3d9 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Dekorasi Background (Love, Bunga, Bintang) */
+        .bg-decorations {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .decor-item {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.65;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Layer Hujan Love Saat Lagu Diputar */
+        #heart-rain-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .rain-heart {
+            position: absolute;
+            top: -36px;
+            user-select: none;
+            will-change: transform, opacity;
+            animation-name: gentleHeartFall;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+
+        @keyframes gentleHeartFall {
+            0% {
+                transform: translate3d(0, -30px, 0) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.85;
+            }
+            50% {
+                transform: translate3d(var(--drift-x, 14px), 50vh, 0) rotate(12deg);
+                opacity: 0.85;
+            }
+            88% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translate3d(calc(var(--drift-x, 14px) * -0.6), 106vh, 0) rotate(-10deg);
+                opacity: 0;
+            }
+        }
+
+        /* Tampilan Awal: Tombol Interaktif di Tengah */
+        #start-screen {
+            z-index: 10;
+            text-align: center;
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.55s ease, transform 0.55s ease, filter 0.55s ease;
+        }
+
+        #start-screen.is-leaving {
+            opacity: 0;
+            transform: scale(0.92) translateY(-10px);
+            filter: blur(4px);
+            pointer-events: none;
+        }
+
+        .start-hint {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #ad1457;
+            letter-spacing: 0.3px;
+            opacity: 0.9;
+        }
+
+        #btn-start {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ff699c 0%, #ff2e74 55%, #e61960 100%);
+            color: #ffffff;
+            border: 2px solid #fff5f8;
+            padding: 13px 28px;
+            font-size: 14.5px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow:
+                0 8px 22px rgba(255, 46, 116, 0.38),
+                0 0 0 0 rgba(255, 77, 136, 0.45);
+            animation: btnPulseSoft 2.4s ease-in-out infinite;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+
+        /* Kilau cahaya melintas pada tombol */
+        #btn-start::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.55) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-22deg);
+            animation: shimmerSweep 3.2s ease-in-out infinite;
+        }
+
+        #btn-start:hover {
+            transform: translateY(-2px) scale(1.06);
+            box-shadow:
+                0 12px 26px rgba(255, 46, 116, 0.48),
+                0 0 18px rgba(255, 133, 179, 0.55);
+        }
+
+        #btn-start:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes btnPulseSoft {
+            0%, 100% {
+                box-shadow:
+                    0 8px 22px rgba(255, 46, 116, 0.38),
+                    0 0 0 0 rgba(255, 77, 136, 0.38);
+            }
+            50% {
+                box-shadow:
+                    0 10px 24px rgba(255, 46, 116, 0.45),
+                    0 0 0 10px rgba(255, 77, 136, 0);
+            }
+        }
+
+        @keyframes shimmerSweep {
+            0% { left: -75%; }
+            55%, 100% { left: 135%; }
+        }
+
+        /* Partikel Mini Love Saat Tombol Ditekan */
+        .burst-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 25;
+            font-size: 16px;
+            transform: translate(-50%, -50%);
+            animation: burstFloat 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes burstFloat {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.6);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -60px))) scale(1.25) rotate(var(--brot, 15deg));
+            }
+        }
+
+        /* Tampilan Kedua: Music Player Imut & Manja dengan Transisi Masuk Perlahan */
+        #player-screen {
+            display: none;
+            z-index: 10;
+            background: linear-gradient(180deg, #fff9fc 0%, #ffe6f0 100%);
+            padding: 28px 24px;
+            border-radius: 28px;
+            border: 3px solid #ff9ebb;
+            box-shadow:
+                0 14px 32px rgba(255, 77, 136, 0.25),
+                inset 0 0 0 2px #ffffff;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            position: relative;
+            opacity: 0;
+            transform: translateY(24px) scale(0.97);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #player-screen.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .cute-badge {
+            display: inline-block;
+            background-color: #ffd1e3;
+            color: #c2185b;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+            border: 1px solid #ff8fb3;
+        }
+
+        /* Area Gambar / Love di Atas Lirik dengan Transisi Lembut */
+        .media-frame {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 18px;
+            border-radius: 22px;
+            border: 4px solid #ff8fb3;
+            box-shadow: 0 8px 18px rgba(255, 77, 136, 0.22);
+            background: #fff0f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #love-placeholder {
+            position: absolute;
+            font-size: 86px;
+            line-height: 1;
+            user-select: none;
+            opacity: 1;
+            transform: scale(1);
+            animation: heartbeat 1.4s ease-in-out infinite;
+            transition: opacity 0.75s ease, transform 0.75s ease;
+        }
+
+        #love-placeholder.is-fading-out {
+            opacity: 0;
+            transform: scale(1.18);
+            pointer-events: none;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.14); }
+            45% { transform: scale(0.96); }
+            65% { transform: scale(1.08); }
+        }
+
+        .album-art {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.06);
+            transition: opacity 0.95s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .album-art.is-fading-in {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Kotak Lirik */
+        .lyrics-box {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            padding: 12px;
+            background-color: #ffffff;
+            border-radius: 16px;
+            border: 2px dotted #ff7aa8;
+            box-shadow: inset 0 2px 8px rgba(255, 122, 168, 0.12);
+        }
+
+        #lyric-text {
+            font-size: 15.5px;
+            font-weight: 600;
+            color: #c2185b;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Tombol Play/Pause */
+        #btn-play {
+            background: linear-gradient(135deg, #ff5c93, #ff1e6e);
+            color: white;
+            border: 3px solid #ffe3ee;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(255, 30, 110, 0.38);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #btn-play:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 22px rgba(255, 30, 110, 0.5);
+        }
+
+        /* Garis Waktu Musik 37 Detik di Bawah Tombol Play */
+        .timeline-wrapper {
+            margin-top: 18px;
+            width: 100%;
+        }
+
+        .timeline-track {
+            width: 100%;
+            height: 10px;
+            background-color: #ffd6e6;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #ff9ebb;
+            position: relative;
+        }
+
+        #timeline-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff85b3, #ff1e6e);
+            border-radius: 999px;
+            transition: width 0.1s linear;
+        }
+
+        .timeline-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #ad1457;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dekorasi Background (Love, Bunga, Bintang) -->
+    <div class="bg-decorations" id="bg-decor"></div>
+
+    <!-- Layer Hujan Love -->
+    <div id="heart-rain-layer" aria-hidden="true"></div>
+
+    <!-- TAMPILAN AWAL -->
+    <div id="start-screen">
+        <span class="start-hint">✨ ada kejutan kecil buat kamu ✨</span>
+        <button id="btn-start">tekan dicini</button>
+    </div>
+
+    <!-- TAMPILAN MUSIC PLAYER -->
+    <div id="player-screen">
+        <div class="cute-badge">🎀 Spesial Buat Kesayangan 🎀</div>
+
+        <!-- Area Gambar / Love di Atas Lirik -->
+        <div class="media-frame">
+            <span id="love-placeholder" aria-label="Love">❤️</span>
+            <!-- Foto muncul perlahan setelah tombol play ditekan -->
+            <img src="princess.jpg" alt="foto spesial" class="album-art" id="album-photo">
+        </div>
+
+        <!-- Area Teks Lirik -->
+        <div class="lyrics-box">
+            <p id="lyric-text">Tekan tombol Play di bawah ya sayang ❤️✨</p>
+        </div>
+
+        <!-- Tombol Play -->
+        <button id="btn-play">▶</button>
+
+        <!-- Garis Waktu Musik (Durasi 37 Detik) -->
+        <div class="timeline-wrapper">
+            <div class="timeline-track">
+                <div id="timeline-fill"></div>
+            </div>
+            <div class="timeline-meta">
+                <span id="time-current">00:00</span>
+                <span id="time-total">00:37</span>
+            </div>
+        </div>
+
+        <audio id="audio-player" src="dinda.mp3"></audio>
+    </div>
+
+    <script>
+        // 1. Membuat dekorasi Love, Bunga, dan Bintang secara acak di background
+        const bgDecor = document.getElementById('bg-decor');
+        const icons = ['❤️', '🌸', '⭐', '💖', '🌺', '✨'];
+        
+        for (let i = 0; i < 30; i++) {
+            const span = document.createElement('span');
+            span.classList.add('decor-item');
+            span.innerText = icons[Math.floor(Math.random() * icons.length)];
+            span.style.left = Math.random() * 100 + 'vw';
+            span.style.top = Math.random() * 100 + 'vh';
+            span.style.animationDelay = (Math.random() * 5) + 's';
+            span.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            bgDecor.appendChild(span);
+        }
+
+        // Efek Hujan Love Jatuh Lembut Saat Lagu Diputar
+        const heartRainLayer = document.getElementById('heart-rain-layer');
+        const heartSymbols = ['❤️', '💖', '💕', '🩷', '💗'];
+        let heartRainInterval = null;
+
+        function spawnFallingHeart() {
+            if (!isPlaying) return;
+
+            const heart = document.createElement('span');
+            heart.classList.add('rain-heart');
+            heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+
+            const size = Math.random() * 12 + 14;
+            const leftPos = Math.random() * 100;
+            const fallDuration = (Math.random() * 2.5 + 4.5).toFixed(2);
+            const driftX = ((Math.random() - 0.5) * 36).toFixed(1) + 'px';
+
+            heart.style.left = `${leftPos}vw`;
+            heart.style.fontSize = `${size}px`;
+            heart.style.animationDuration = `${fallDuration}s`;
+            heart.style.setProperty('--drift-x', driftX);
+
+            heart.addEventListener('animationend', () => {
+                heart.remove();
+            });
+
+            heartRainLayer.appendChild(heart);
+        }
+
+        function startHeartRain() {
+            stopHeartRain();
+            spawnFallingHeart();
+            heartRainInterval = setInterval(spawnFallingHeart, 340);
+        }
+
+        function stopHeartRain() {
+            clearInterval(heartRainInterval);
+            heartRainInterval = null;
+        }
+
+        function clearFallingHearts() {
+            heartRainLayer.innerHTML = '';
+        }
+
+        // 2. Tombol interaktif & transisi masuk popup musik player perlahan
+        const startScreen = document.getElementById('start-screen');
+        const playerScreen = document.getElementById('player-screen');
+        const btnStart = document.getElementById('btn-start');
+        let hasOpenedPlayer = false;
+
+        function spawnButtonBurst(originX, originY) {
+            const burstIcons = ['💖', '✨', '🌸', '💕'];
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('span');
+                particle.classList.add('burst-heart');
+                particle.innerText = burstIcons[i % burstIcons.length];
+
+                const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.35;
+                const distance = 42 + Math.random() * 36;
+                const bx = (Math.cos(angle) * distance).toFixed(1) + 'px';
+                const by = (Math.sin(angle) * distance - 18).toFixed(1) + 'px';
+                const brot = ((Math.random() - 0.5) * 45).toFixed(0) + 'deg';
+
+                particle.style.left = `${originX}px`;
+                particle.style.top = `${originY}px`;
+                particle.style.setProperty('--bx', bx);
+                particle.style.setProperty('--by', by);
+                particle.style.setProperty('--brot', brot);
+
+                particle.addEventListener('animationend', () => particle.remove());
+                document.body.appendChild(particle);
+            }
+        }
+
+        btnStart.addEventListener('click', (event) => {
+            if (hasOpenedPlayer) return;
+            hasOpenedPlayer = true;
+
+            const rect = btnStart.getBoundingClientRect();
+            const clickX = event.clientX || (rect.left + rect.width / 2);
+            const clickY = event.clientY || (rect.top + rect.height / 2);
+            spawnButtonBurst(clickX, clickY);
+
+            startScreen.classList.add('is-leaving');
+
+            setTimeout(() => {
+                startScreen.style.display = 'none';
+                playerScreen.style.display = 'block';
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        playerScreen.classList.add('is-visible');
+                    });
+                });
+            }, 340);
+        });
+
+        // 3. Pengaturan Lirik dan Waktu
+        const lyricsData = [
+            { text: "Dinda jangan marah-marah", duration: 3500 },
+            { text: "Takut nanti lekas tua", duration: 3500 },
+            { text: "Kanda setia orangnya", duration: 3000 },
+            { text: "Takkan pernah mendua", duration: 4500 },
+            { text: "Dari jutaan bintang", duration: 3500 },
+            { text: "Dinda paling gemerlapan", duration: 3500 },
+            { text: "Dari Segenap Wanita", duration: 3500 },
+            { text: "Dindalah yang paling menawan", duration: 5000 }
+        ];
+
+        const btnPlay = document.getElementById('btn-play');
+        const audioPlayer = document.getElementById('audio-player');
+        const lyricText = document.getElementById('lyric-text');
+        const lovePlaceholder = document.getElementById('love-placeholder');
+        const albumPhoto = document.getElementById('album-photo');
+        const timelineFill = document.getElementById('timeline-fill');
+        const timeCurrent = document.getElementById('time-current');
+
+        const TOTAL_DURATION_MS = 37000; // 37 detik
+        let isPlaying = false;
+        let hasRevealedPhoto = false;
+        let currentIndex = 0;
+        let lyricTimer = null;
+        let timelineInterval = null;
+        let elapsedMs = 0;
+        let lastTickTime = null;
+
+        function revealPhotoSmoothly() {
+            if (hasRevealedPhoto) return;
+            hasRevealedPhoto = true;
+
+            lovePlaceholder.classList.add('is-fading-out');
+            albumPhoto.classList.add('is-fading-in');
+
+            setTimeout(() => {
+                lovePlaceholder.style.display = 'none';
+            }, 750);
+        }
+
+        function formatSeconds(ms) {
+            const totalSec = Math.min(37, Math.floor(ms / 1000));
+            const sec = String(totalSec % 60).padStart(2, '0');
+            return `00:${sec}`;
+        }
+
+        function updateTimelineUI() {
+            const clampedMs = Math.min(TOTAL_DURATION_MS, elapsedMs);
+            const percent = (clampedMs / TOTAL_DURATION_MS) * 100;
+            timelineFill.style.width = `${percent}%`;
+            timeCurrent.innerText = formatSeconds(clampedMs);
+        }
+
+        function startTimeline() {
+            clearInterval(timelineInterval);
+            lastTickTime = Date.now();
+
+            timelineInterval = setInterval(() => {
+                if (!isPlaying) return;
+                const now = Date.now();
+                elapsedMs += (now - lastTickTime);
+                lastTickTime = now;
+
+                updateTimelineUI();
+
+                if (elapsedMs >= TOTAL_DURATION_MS) {
+                    finishPlayback();
+                }
+            }, 100);
+        }
+
+        function pauseTimeline() {
+            clearInterval(timelineInterval);
+            if (lastTickTime !== null && isPlaying) {
+                elapsedMs = Math.min(TOTAL_DURATION_MS, elapsedMs + (Date.now() - lastTickTime));
+                updateTimelineUI();
+            }
+            lastTickTime = null;
+        }
+
+        function finishPlayback() {
+            isPlaying = false;
+            stopHeartRain();
+            clearFallingHearts();
+            clearInterval(timelineInterval);
+            clearTimeout(lyricTimer);
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            btnPlay.innerText = "▶";
+            currentIndex = 0;
+            elapsedMs = 0;
+            lastTickTime = null;
+            updateTimelineUI();
+            lyricText.innerText = "❤️ Selesai ya sayang ❤️";
+        }
+
+        function showNextLyric() {
+            if (!isPlaying) return;
+
+            if (currentIndex < lyricsData.length) {
+                lyricText.style.opacity = 0;
+                setTimeout(() => {
+                    if (!isPlaying) return;
+                    lyricText.innerText = lyricsData[currentIndex].text;
+                    lyricText.style.opacity = 1;
+                    
+                    const currentDuration = lyricsData[currentIndex].duration;
+                    currentIndex++;
+                    
+                    lyricTimer = setTimeout(showNextLyric, currentDuration);
+                }, 300);
+            } else {
+                setTimeout(() => {
+                    if (isPlaying) {
+                        lyricText.innerText = "❤️ Selesai ❤️";
+                    }
+                }, 300);
+            }
+        }
+
+        // 4. Logika Tombol Play / Pause
+        btnPlay.addEventListener('click', () => {
+            if (!isPlaying) {
+                isPlaying = true;
+                btnPlay.innerText = "⏸";
+
+                // Transisi halus: love memudar keluar, foto masuk perlahan
+                revealPhotoSmoothly();
+
+                audioPlayer.play().catch(() => {
+                    // Tetap jalankan animasi waktu & lirik meski file audio lokal belum termuat
+                });
+
+                startTimeline();
+                startHeartRain();
+                
+                if (currentIndex === 0) {
+                    showNextLyric();
+                }
+            } else {
+                isPlaying = false;
+                btnPlay.innerText = "▶";
+                audioPlayer.pause();
+                clearTimeout(lyricTimer);
+                pauseTimeline();
+                stopHeartRain();
+            }
+        });
+
+        // Reset jika lagu selesai lebih dulu
+        audioPlayer.addEventListener('ended', () => {
+            finishPlayback();
+            lyricText.innerText = "Tekan tombol Play lagi ya sayang ❤️";
+        });
+    </script>
+</body>
+</html>
